@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ФИЗИКА ГЕРОЕВ · ПОЛНАЯ ВЕРСИЯ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0c1a, #121b30);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 4rem;
+            text-align: center;
+            background: linear-gradient(45deg, cyan, magenta);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 20px 0;
+            text-shadow: 0 0 30px cyan;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 1.5rem;
+            color: #aaccff;
+            margin-bottom: 40px;
+        }
+
+        /* ГЛАВНОЕ МЕНЮ */
+        .hero-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 25px;
+            margin: 50px 0;
+        }
+
+        .hero-card {
+            background: rgba(20, 30, 60, 0.9);
+            border: 3px solid cyan;
+            border-radius: 40px;
+            padding: 30px 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 0 30px rgba(0,255,255,0.3);
+        }
+
+        .hero-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            border-color: magenta;
+            box-shadow: 0 0 50px magenta;
+        }
+
+        .hero-emoji {
+            font-size: 5rem;
+        }
+
+        .hero-name {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        /* ЛАБОРАТОРИИ */
+        .lab {
+            display: none;
+            background: rgba(10, 18, 40, 0.98);
+            border: 4px solid cyan;
+            border-radius: 70px;
+            padding: 40px;
+            margin: 30px 0;
+            box-shadow: 0 0 80px cyan;
+        }
+
+        .lab.active {
+            display: block;
+            animation: fade 0.4s;
+        }
+
+        @keyframes fade {
+            0% { opacity: 0; transform: scale(0.95); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .back-btn {
+            display: inline-block;
+            background: transparent;
+            border: 3px solid magenta;
+            color: magenta;
+            padding: 10px 30px;
+            border-radius: 40px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            margin-bottom: 25px;
+            font-weight: bold;
+        }
+
+        .back-btn:hover {
+            background: magenta;
+            color: black;
+            box-shadow: 0 0 30px magenta;
+        }
+
+        .lab-title {
+            font-size: 2.8rem;
+            margin-bottom: 30px;
+            display: flex;
+            gap: 15px;
+        }
+
+        /* КВИЗ */
+        .quiz-area {
+            background: #1a234a;
+            border-radius: 60px;
+            padding: 30px;
+        }
+
+        .question {
+            font-size: 2rem;
+            margin: 20px 0;
+        }
+
+        .quiz-option {
+            background: #2a3470;
+            padding: 15px 25px;
+            border-radius: 50px;
+            margin: 10px 0;
+            font-size: 1.3rem;
+            cursor: pointer;
+        }
+
+        .quiz-option:hover {
+            background: #3a44aa;
+            transform: scale(1.02);
+        }
+
+        .quiz-option.correct { background: #006633; border: 3px solid #0f0; }
+        .quiz-option.wrong { background: #663333; border: 3px solid #f00; }
+
+        .explain-box {
+            background: #0f1740;
+            padding: 25px;
+            border-radius: 40px;
+            margin: 20px 0;
+            font-size: 1.3rem;
+            border-left: 10px solid #ffaa00;
+        }
+
+        .next-btn {
+            background: transparent;
+            border: 3px solid #ffaa00;
+            color: #ffaa00;
+            padding: 12px 35px;
+            font-size: 1.3rem;
+            border-radius: 50px;
+            cursor: pointer;
+        }
+
+        /* СИМУЛЯТОР ПОЛЕТА */
+        .flight-panel {
+            background: #1a234a;
+            border-radius: 60px;
+            padding: 30px;
+        }
+
+        .params {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .param-card {
+            background: #2a3470;
+            padding: 20px 40px;
+            border-radius: 40px;
+            text-align: center;
+            font-size: 1.3rem;
+            border: 2px solid cyan;
+        }
+
+        .param-value {
+            font-size: 2.5rem;
+            color: #ffaa00;
+        }
+
+        .control-panel {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 30px 0;
+        }
+
+        .ctrl-btn {
+            background: #2a3470;
+            border: 3px solid cyan;
+            padding: 15px 25px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            min-width: 150px;
+        }
+
+        .ctrl-btn:hover {
+            background: cyan;
+            color: black;
+        }
+
+        .event-log {
+            background: #0f1740;
+            padding: 25px;
+            border-radius: 40px;
+            font-size: 1.3rem;
+            margin-top: 20px;
+            border-left: 10px solid magenta;
+        }
+
+        /* ТОР - БИТВА С ФИЗИКОЙ */
+        .battle-area {
+            background: #1a234a;
+            border-radius: 60px;
+            padding: 30px;
+        }
+
+        .enemy-row {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 30px 0;
+        }
+
+        .enemy-card {
+            background: #2a3470;
+            border: 3px solid red;
+            border-radius: 40px;
+            padding: 20px;
+            text-align: center;
+            min-width: 150px;
+        }
+
+        .enemy-hp {
+            font-size: 2rem;
+            color: #ff6666;
+        }
+
+        .task-box {
+            background: #0f1740;
+            padding: 25px;
+            border-radius: 40px;
+            font-size: 1.8rem;
+            text-align: center;
+            margin: 25px 0;
+        }
+
+        .diff-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 25px 0;
+        }
+
+        .diff-btn {
+            padding: 15px 25px;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            border: 3px solid;
+            background: transparent;
+        }
+
+        .diff-btn.easy { border-color: #0f0; color: #0f0; }
+        .diff-btn.medium { border-color: #ff0; color: #ff0; }
+        .diff-btn.hard { border-color: #f0f; color: #f0f; }
+
+        .answer-line {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 25px 0;
+        }
+
+        .answer-line input {
+            width: 300px;
+            padding: 15px;
+            font-size: 1.5rem;
+            border-radius: 40px;
+            border: 3px solid cyan;
+            background: #2a3470;
+            color: white;
+            text-align: center;
+        }
+
+        .answer-line button {
+            padding: 15px 35px;
+            border-radius: 40px;
+            border: 3px solid cyan;
+            background: transparent;
+            color: cyan;
+            font-size: 1.3rem;
+            cursor: pointer;
+        }
+
+        /* МУРАВЕЙ - МИР РАЗМЕРОВ */
+        .world-panel {
+            background: #1a234a;
+            border-radius: 60px;
+            padding: 30px;
+        }
+
+        .size-slider {
+            width: 100%;
+            margin: 30px 0;
+            height: 15px;
+        }
+
+        .world-view {
+            background: #0f1740;
+            border-radius: 60px;
+            padding: 30px;
+            min-height: 200px;
+            display: flex;
+            align-items: flex-end;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .world-object {
+            background: #aaa;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.3s;
+            padding: 10px;
+        }
+
+        .ant-figure {
+            background: cyan;
+            color: black;
+        }
+
+        .stats-panel {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            background: #2a3470;
+            padding: 25px;
+            border-radius: 40px;
+            margin: 30px 0;
+            text-align: center;
+            font-size: 1.2rem;
+        }
+
+        /* ГЕНЕРАТОР */
+        .creator-panel {
+            background: #1a234a;
+            border-radius: 60px;
+            padding: 30px;
+        }
+
+        .selector-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .selector-item {
+            background: #2a3470;
+            padding: 20px;
+            border-radius: 40px;
+            text-align: center;
+            font-size: 1.2rem;
+            cursor: pointer;
+            border: 3px solid transparent;
+        }
+
+        .selector-item.selected {
+            border-color: magenta;
+            background: #3a44aa;
+        }
+
+        .result-box {
+            background: #0f1740;
+            padding: 30px;
+            border-radius: 40px;
+            font-size: 1.4rem;
+            margin: 30px 0;
+        }
+
+        /* ФУТЕР */
+        .units-footer {
+            margin-top: 40px;
+            padding: 20px;
+            background: #0a1022;
+            border-radius: 50px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            border: 2px solid cyan;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>⚡ ЛАБОРАТОРИЯ ГЕРОЕВ ⚡</h1>
+    <div class="subtitle">КЛИКНИ НА ГЕРОЯ — ПОПАДЁШЬ В ИГРУ</div>
+
+    <!-- МЕНЮ -->
+    <div id="mainMenu" class="hero-grid">
+        <div class="hero-card" onclick="openLab(1)"><div class="hero-emoji">🕷️</div><div class="hero-name">ЧЕЛОВЕК-ПАУК</div><div>Квиз + физика</div></div>
+        <div class="hero-card" onclick="openLab(2)"><div class="hero-emoji">🤖</div><div class="hero-name">ЖЕЛЕЗНЫЙ ЧЕЛОВЕК</div><div>Симулятор</div></div>
+        <div class="hero-card" onclick="openLab(3)"><div class="hero-emoji">⚡</div><div class="hero-name">ТОР</div><div>Стреляй молниями!</div></div>
+        <div class="hero-card" onclick="openLab(4)"><div class="hero-emoji">🐜</div><div class="hero-name">ЧЕЛОВЕК-МУРАВЕЙ</div><div>Мир размеров</div></div>
+        <div class="hero-card" onclick="openLab(5)"><div class="hero-emoji">🌀</div><div class="hero-name">ГЕНЕРАТОР</div><div>Создай героя</div></div>
+    </div>
+
+    <!-- ЛАБ 1: ПАУК -->
+    <div id="lab1" class="lab">
+        <div class="back-btn" onclick="closeAll()">← НА ГЛАВНУЮ</div>
+        <div class="lab-title">🕷️ КВИЗ: ФИЗИКА ЧЕЛОВЕКА-ПАУКА</div>
+        <div class="quiz-area">
+            <div class="question" id="questionText">Загрузка...</div>
+            <div id="optionsList"></div>
+            <div id="explanationDiv" class="explain-box" style="display:none;"></div>
+            <div style="display:flex; justify-content:space-between; margin-top:20px;">
+                <span id="scoreText">Счёт: 0/5</span>
+                <button id="nextQuestBtn" class="next-btn" style="display:none;" onclick="nextQuestion()">СЛЕДУЮЩИЙ →</button>
+            </div>
+        </div>
+        <div class="units-footer">
+            <span>⚡ Импульс: кг·м/с</span>
+            <span>📏 Сила: Н</span>
+        </div>
+    </div>
+
+    <!-- ЛАБ 2: ЖЕЛЕЗНЫЙ -->
+    <div id="lab2" class="lab">
+        <div class="back-btn" onclick="closeAll()">← НА ГЛАВНУЮ</div>
+        <div class="lab-title">🤖 СИМУЛЯТОР ПОЛЕТА</div>
+        <div class="flight-panel">
+            <div class="params">
+                <div class="param-card">ВЫСОТА<br><span class="param-value" id="heightVal">0</span> м</div>
+                <div class="param-card">СКОРОСТЬ<br><span class="param-value" id="speedVal">0</span> м/с</div>
+                <div class="param-card">ТОПЛИВО<br><span class="param-value" id="fuelVal">100</span>%</div>
+            </div>
+            <div class="control-panel">
+                <div class="ctrl-btn" onclick="flightControl('up')">⬆️ НАБРАТЬ ВЫСОТУ</div>
+                <div class="ctrl-btn" onclick="flightControl('faster')">⚡ УВЕЛИЧИТЬ СКОРОСТЬ</div>
+                <div class="ctrl-btn" onclick="flightControl('slower')">🛑 СНИЗИТЬ СКОРОСТЬ</div>
+                <div class="ctrl-btn" onclick="flightControl('reset')">🔄 СБРОС</div>
+            </div>
+            <div class="event-log" id="flightLog">Нажми кнопку, чтобы начать</div>
+        </div>
+        <div class="units-footer">
+            <span>⚡ Перегрузка: G</span>
+            <span>📏 Кинетическая энергия: Дж</span>
+        </div>
+    </div>
+
+    <!-- ЛАБ 3: ТОР (ФИЗИКА) -->
+    <div id="lab3" class="lab">
+        <div class="back-btn" onclick="closeAll()">← НА ГЛАВНУЮ</div>
+        <div class="lab-title">⚡ ТОР: ВОПРОСЫ ПО ФИЗИКЕ</div>
+        <div class="battle-area">
+            <div class="enemy-row">
+                <div class="enemy-card"><div>👹 ЛЕДЯНОЙ ВЕЛИКАН</div><div class="enemy-hp" id="enemy1hp">100</div></div>
+                <div class="enemy-card"><div>👾 ТЁМНЫЙ ЭЛЬФ</div><div class="enemy-hp" id="enemy2hp">150</div></div>
+                <div class="enemy-card"><div>👻 ПРИЗРАК</div><div class="enemy-hp" id="enemy3hp">80</div></div>
+            </div>
+            <div class="task-box" id="taskDisplay">Выбери сложность и ответь на вопрос по физике</div>
+            <div class="diff-buttons">
+                <div class="diff-btn easy" onclick="getTask('easy')">🔰 ЛЕГКО (7 класс)</div>
+                <div class="diff-btn medium" onclick="getTask('medium')">⚡ СРЕДНЕ (8-9 класс)</div>
+                <div class="diff-btn hard" onclick="getTask('hard')">💀 СЛОЖНО (10-11 класс)</div>
+            </div>
+            <div class="answer-line">
+                <input type="text" id="answerInput" placeholder="Введи ответ" autocomplete="off">
+                <button onclick="checkAnswer()">⚡ УДАРИТЬ МОЛНИЕЙ</button>
+            </div>
+            <div style="text-align:center; font-size:1.3rem; min-height:60px;" id="battleMessage"></div>
+        </div>
+        <div class="units-footer">
+            <span>⚡ Законы Ньютона</span>
+            <span>📏 Электричество</span>
+            <span>🎯 Термодинамика</span>
+        </div>
+    </div>
+
+    <!-- ЛАБ 4: МУРАВЕЙ -->
+    <div id="lab4" class="lab">
+        <div class="back-btn" onclick="closeAll()">← НА ГЛАВНУЮ</div>
+        <div class="lab-title">🐜 МИР РАЗМЕРОВ</div>
+        <div class="world-panel">
+            <input type="range" id="sizeSlider" class="size-slider" min="5" max="200" value="100">
+            <div class="world-view" id="worldView">
+                <div class="world-object ant-figure" id="antObj" style="width:30px; height:60px;">🐜</div>
+                <div class="world-object" style="width:40px; height:30px; background:orange;">🚗</div>
+                <div class="world-object" style="width:80px; height:60px; background:sienna;">🏠</div>
+                <div class="world-object" style="width:200px; height:15px; background:gray;">🛣️</div>
+            </div>
+            <div class="stats-panel" id="antStats">
+                <div>РАЗМЕР: <span id="sizePercent">100</span>%</div>
+                <div>ДАВЛЕНИЕ: <span id="pressureValue">25</span> кПа</div>
+                <div>СТАТУС: <span id="statusText">НОРМА</span></div>
+            </div>
+            <div style="background:#0f1740; padding:20px; border-radius:40px;" id="antDescription">
+                Ты обычного размера. Можешь открывать двери.
+            </div>
+        </div>
+        <div class="units-footer">
+            <span>⚡ Давление: Па</span>
+            <span>📏 Площадь: м²</span>
+        </div>
+    </div>
+
+    <!-- ЛАБ 5: ГЕНЕРАТОР -->
+    <div id="lab5" class="lab">
+        <div class="back-btn" onclick="closeAll()">← НА ГЛАВНУЮ</div>
+        <div class="lab-title">🌀 КОНСТРУКТОР ГЕРОЕВ</div>
+        <div class="creator-panel">
+            <div class="selector-grid">
+                <div class="selector-item" id="src1" onclick="selectSource(1)">🔬 РАДИАЦИЯ</div>
+                <div class="selector-item" id="src2" onclick="selectSource(2)">🕷️ УКУС ПАУКА</div>
+                <div class="selector-item" id="src3" onclick="selectSource(3)">💰 ДЕНЬГИ</div>
+                <div class="selector-item" id="src4" onclick="selectSource(4)">⚡ МАГИЯ</div>
+                <div class="selector-item" id="pow1" onclick="selectPower(1)">✈️ ПОЛЁТ</div>
+                <div class="selector-item" id="pow2" onclick="selectPower(2)">💪 СУПЕРСИЛА</div>
+                <div class="selector-item" id="pow3" onclick="selectPower(3)">👻 НЕВИДИМОСТЬ</div>
+                <div class="selector-item" id="pow4" onclick="selectPower(4)">🔄 РЕГЕНЕРАЦИЯ</div>
+            </div>
+            <div class="result-box" id="genResult">Выбери источник и способность</div>
+            <button class="next-btn" onclick="generateHero()" style="display:block; margin:20px auto;">🎲 СОЗДАТЬ ГЕРОЯ</button>
+        </div>
+        <div class="units-footer">
+            <span>⚡ Законы физики: индивидуальны</span>
+        </div>
+    </div>
+    <footer>
+        <h1>Выполнил студент группы 452: <br>Андреев Захар</h1>
+    </footer>
+</div>
+
+<script>
+    // === НАВИГАЦИЯ ===
+    function closeAll() {
+        for (let i = 1; i <= 5; i++) {
+            document.getElementById('lab' + i).classList.remove('active');
+        }
+        document.getElementById('mainMenu').style.display = 'grid';
+    }
+
+    function openLab(num) {
+        closeAll();
+        document.getElementById('lab' + num).classList.add('active');
+        document.getElementById('mainMenu').style.display = 'none';
+        
+        if (num === 1) initQuiz();
+        if (num === 2) resetFlight();
+        if (num === 3) resetBattle();
+        if (num === 4) updateAnt();
+    }
+
+    // === 1. ПАУК (КВИЗ) ===
+    const quizData = [
+        { q: "Какой закон физики помогает Человеку-пауку раскачиваться на паутине?", 
+          options: ["Закон Ома", "Закон сохранения импульса", "Закон Архимеда", "Закон Бернулли"], 
+          correct: 1, 
+          exp: "Импульс = масса × скорость. Когда Паук выстреливает паутиной, его импульс меняется, но общий импульс системы сохраняется." },
+        { q: "Если масса Паука 75 кг, а скорость 16 м/с, каков его импульс?",
+          options: ["600 кг·м/с", "900 кг·м/с", "1200 кг·м/с", "1500 кг·м/с"],
+          correct: 2,
+          exp: "Импульс p = m·v = 75 × 16 = 1200 кг·м/с." },
+        { q: "Почему паутина не рвётся, когда Паук резко останавливается?",
+          options: ["Она очень толстая", "Высокий предел прочности на разрыв", "Магия", "Она липкая"],
+          correct: 1,
+          exp: "Паутина имеет высокую прочность на разрыв (у пауков она прочнее стали того же диаметра)." },
+        { q: "Что произойдёт, если Паук выстрелит паутиной в стену, стоя на месте?",
+          options: ["Улетит к стене", "Останется на месте", "Упадёт", "Стена разрушится"],
+          correct: 1,
+          exp: "По третьему закону Ньютона: сила действия равна силе противодействия. Паук тянет стену, стена тянет Паука — он остаётся на месте." },
+        { q: "Какая сила помогает Пауку держаться на стене?",
+          options: ["Гравитация", "Силы Ван-дер-Ваальса", "Магнетизм", "Трение"],
+          correct: 1,
+          exp: "На лапках пауков тысячи микроскопических волосков, которые взаимодействуют с поверхностью на молекулярном уровне (силы Ван-дер-Ваальса)." }
+    ];
+    
+    let qIdx = 0, score = 0, answered = false;
+
+    function initQuiz() { 
+        qIdx = 0; 
+        score = 0; 
+        answered = false; 
+        document.getElementById('scoreText').innerText = 'Счёт: 0/5'; 
+        showQ(); 
+    }
+    
+    function showQ() {
+        if (qIdx >= quizData.length) {
+            document.getElementById('questionText').innerText = 'КВИЗ ПРОЙДЕН!';
+            document.getElementById('optionsList').innerHTML = '';
+            document.getElementById('explanationDiv').style.display = 'none';
+            document.getElementById('nextQuestBtn').style.display = 'none';
+            return;
+        }
+        let q = quizData[qIdx];
+        document.getElementById('questionText').innerText = q.q;
+        let html = '';
+        q.options.forEach((opt, i) => {
+            html += `<div class="quiz-option" onclick="selectAns(${i})">${opt}</div>`;
+        });
+        document.getElementById('optionsList').innerHTML = html;
+        document.getElementById('explanationDiv').style.display = 'none';
+        document.getElementById('nextQuestBtn').style.display = 'none';
+        answered = false;
+    }
+    
+    window.selectAns = function(opt) {
+        if (answered) return;
+        answered = true;
+        let q = quizData[qIdx];
+        let opts = document.querySelectorAll('.quiz-option');
+        if (opt === q.correct) { 
+            opts[opt].classList.add('correct'); 
+            score++; 
+        } else { 
+            opts[opt].classList.add('wrong'); 
+            opts[q.correct].classList.add('correct'); 
+        }
+        document.getElementById('explanationDiv').innerText = q.exp;
+        document.getElementById('explanationDiv').style.display = 'block';
+        document.getElementById('scoreText').innerText = `Счёт: ${score}/${quizData.length}`;
+        document.getElementById('nextQuestBtn').style.display = 'inline-block';
+    };
+    
+    window.nextQuestion = function() { 
+        qIdx++; 
+        showQ(); 
+    };
+
+    // === 2. ЖЕЛЕЗНЫЙ ===
+    let height = 0, speed = 0, fuel = 100;
+    
+    function resetFlight() { 
+        height = 0; 
+        speed = 0; 
+        fuel = 100; 
+        updateFlight(); 
+        document.getElementById('flightLog').innerText = 'Погнали!'; 
+    }
+    
+    function updateFlight() {
+        document.getElementById('heightVal').innerText = height;
+        document.getElementById('speedVal').innerText = speed;
+        document.getElementById('fuelVal').innerText = fuel;
+    }
+    
+    window.flightControl = function(cmd) {
+        if (cmd === 'reset') { 
+            resetFlight(); 
+            return; 
+        }
+        if (fuel <= 0) { 
+            document.getElementById('flightLog').innerText = '❌ ТОПЛИВО КОНЧИЛОСЬ! Нажми СБРОС.'; 
+            return; 
+        }
+        let msg = '';
+        if (cmd === 'up') {
+            if (speed < 10) {
+                msg = '⚠️ Слишком малая скорость для набора высоты!';
+            } else { 
+                height += Math.floor(speed/2); 
+                fuel -= 5; 
+                msg = `⬆️ Высота ${height} м`; 
+            }
+        } else if (cmd === 'faster') { 
+            speed += 20; 
+            fuel -= 10; 
+            msg = `⚡ Скорость ${speed} м/с`; 
+        } else if (cmd === 'slower') { 
+            speed = Math.max(0, speed-20); 
+            fuel -= 3; 
+            msg = `🛑 Скорость ${speed} м/с`; 
+        }
+        if (speed > 100) msg += ' | СВЕРХЗВУК! Перегрузка 10G!';
+        if (height > 1000) msg += ' | СТРАТОСФЕРА! Холодно!';
+        if (fuel < 0) fuel = 0;
+        updateFlight();
+        document.getElementById('flightLog').innerText = msg;
+    };
+
+    // === 3. ТОР (ФИЗИКА) ===
+    let enemies = [100, 150, 80];
+    let currentDiff = null;
+    let currentQuestionObj = null;
+
+    const physicsQuestions = {
+        easy: [
+            { q: "Единица измерения силы?", ans: "ньютон" },
+            { q: "Что тяжелее: 1 кг пуха или 1 кг железа?", ans: "одинаково" },
+            { q: "Прибор для измерения напряжения?", ans: "вольтметр" },
+            { q: "Сколько секунд в одной минуте?", ans: "60" },
+            { q: "В каком состоянии вода при 0°C?", ans: "лед" }
+        ],
+        medium: [
+            { q: "Кто открыл закон всемирного тяготения?", ans: "ньютон" },
+            { q: "Единица измерения электрического сопротивления?", ans: "ом" },
+            { q: "Скорость света в вакууме (млн м/с)?", ans: "300" },
+            { q: "Какой буквой обозначается напряжение?", ans: "u" },
+            { q: "Формула закона Ома?", ans: "i=u/r" }
+        ],
+        hard: [
+            { q: "Постоянная Планка (×10⁻³⁴ Дж·с)?", ans: "6.63" },
+            { q: "Первый закон термодинамики — это закон сохранения ...", ans: "энергии" },
+            { q: "Кто сформулировал принцип неопределённости?", ans: "гейзенберг" },
+            { q: "Заряд электрона (×10⁻¹⁹ Кл)?", ans: "1.6" },
+            { q: "Автор теории относительности?", ans: "эйнштейн" }
+        ]
+    };
+
+    function resetBattle() { 
+        enemies = [100, 150, 80]; 
+        updateHP(); 
+        document.getElementById('taskDisplay').innerText = 'Выбери сложность и ответь на вопрос по физике';
+        document.getElementById('battleMessage').innerText = '';
+        currentQuestionObj = null;
+    }
+    
+    function updateHP() {
+        document.getElementById('enemy1hp').innerText = enemies[0];
+        document.getElementById('enemy2hp').innerText = enemies[1];
+        document.getElementById('enemy3hp').innerText = enemies[2];
+    }
+
+    window.getTask = function(diff) {
+        currentDiff = diff;
+        let questions = physicsQuestions[diff];
+        let rand = Math.floor(Math.random() * questions.length);
+        currentQuestionObj = questions[rand];
+        document.getElementById('taskDisplay').innerHTML = '⚡ ВОПРОС: ' + currentQuestionObj.q;
+        document.getElementById('battleMessage').innerText = '';
+        document.getElementById('answerInput').value = '';
+    };
+
+    window.checkAnswer = function() {
+        if (!currentQuestionObj) { 
+            alert('Сначала выбери сложность!'); 
+            return; 
+        }
+        
+        let userAnswer = document.getElementById('answerInput').value.trim().toLowerCase();
+        let correctAnswer = currentQuestionObj.ans.toLowerCase();
+        
+        let isCorrect = false;
+        if (correctAnswer.includes('/')) {
+            let variants = correctAnswer.split('/');
+            isCorrect = variants.some(v => v.trim() === userAnswer);
+        } else {
+            isCorrect = (userAnswer === correctAnswer);
+        }
+        
+        if (!isCorrect) {
+            document.getElementById('battleMessage').innerText = '❌ НЕВЕРНО! Правильный ответ: ' + currentQuestionObj.ans;
+            return;
+        }
+        
+        // Находим живых врагов
+        let alive = [];
+        for (let i = 0; i < 3; i++) {
+            if (enemies[i] > 0) alive.push(i);
+        }
+        
+        if (alive.length === 0) { 
+            document.getElementById('battleMessage').innerText = '🏆 ВСЕ ВРАГИ УЖЕ ПОВЕРЖЕНЫ!'; 
+            return; 
+        }
+        
+        let target = alive[Math.floor(Math.random() * alive.length)];
+        let damage = 0;
+        if (currentDiff === 'easy') damage = Math.floor(Math.random() * 30) + 30;
+        else if (currentDiff === 'medium') damage = Math.floor(Math.random() * 30) + 50;
+        else damage = Math.floor(Math.random() * 40) + 80;
+        
+        enemies[target] -= damage;
+        if (enemies[target] < 0) enemies[target] = 0;
+        updateHP();
+        
+        let enemyName = target === 0 ? 'Ледяному великану' : (target === 1 ? 'Тёмному эльфу' : 'Призраку');
+        document.getElementById('battleMessage').innerText = `✅ ВЕРНО! Молния наносит ${damage} урона ${enemyName}!`;
+        
+        if (enemies[0] <= 0 && enemies[1] <= 0 && enemies[2] <= 0) {
+            document.getElementById('battleMessage').innerText = '🏆 ПОБЕДА! ВСЕ ВРАГИ ПОВЕРЖЕНЫ!';
+        }
+        
+        currentQuestionObj = null;
+    };
+
+    // === 4. МУРАВЕЙ ===
+    const slider = document.getElementById('sizeSlider');
+    const antObj = document.getElementById('antObj');
+    
+    function updateAnt() {
+        let s = parseInt(slider.value);
+        document.getElementById('sizePercent').innerText = s;
+        
+        let h = Math.max(20, s * 0.5);
+        let w = Math.max(15, s * 0.3);
+        antObj.style.height = h + 'px';
+        antObj.style.width = w + 'px';
+        
+        // Расчет давления (чем меньше размер, тем больше давление)
+        let area = (w / 100) * 0.1; // примерная площадь опоры в м²
+        let pressure = Math.round((80 * 9.8) / area / 1000); // давление в кПа
+        
+        document.getElementById('pressureValue').innerText = pressure;
+        
+        let status = '';
+        if (pressure > 500) status = '💥 ПРОВАЛИВАЕТСЯ';
+        else if (pressure > 200) status = '⚠️ ВЫСОКОЕ ДАВЛЕНИЕ';
+        else status = '✅ НОРМА';
+        document.getElementById('statusText').innerText = status;
+        
+        let desc = '';
+        if (s < 30) desc = 'Ты размером с муравья. Машины как горы, люди — великаны.';
+        else if (s > 150) desc = 'Ты великан! Здания шатаются, дороги трещат под ногами.';
+        else desc = 'Ты обычного размера. Всё вокруг знакомо.';
+        document.getElementById('antDescription').innerText = desc;
+    }
+    
+    slider.addEventListener('input', updateAnt);
+
+    // === 5. ГЕНЕРАТОР ===
+    let selectedSource = null;
+    let selectedPower = null;
+
+    window.selectSource = function(num) {
+        for (let i = 1; i <= 4; i++) {
+            document.getElementById('src' + i).classList.remove('selected');
+        }
+        document.getElementById('src' + num).classList.add('selected');
+        selectedSource = num;
+    };
+
+    window.selectPower = function(num) {
+        for (let i = 1; i <= 4; i++) {
+            document.getElementById('pow' + i).classList.remove('selected');
+        }
+        document.getElementById('pow' + num).classList.add('selected');
+        selectedPower = num;
+    };
+
+    window.generateHero = function() {
+        if (!selectedSource || !selectedPower) {
+            document.getElementById('genResult').innerText = '⚠️ Выбери источник и способность!';
+            return;
+        }
+        
+        const sources = ['Радиация', 'Укус паука', 'Деньги', 'Магия'];
+        const powers = ['Полет', 'Суперсила', 'Невидимость', 'Регенерация'];
+        const problems = [
+            '❄️ Замерзает в стратосфере (нет терморегуляции)',
+            '🏢 Проваливается сквозь землю (слишком большая масса)',
+            '👁️ Слепой (свет не попадает на сетчатку)',
+            '🧬 Бесконтрольное деление клеток = рак',
+            '🌀 Застревает во временной петле',
+            '⚡ Сжигает всё вокруг статикой'
+        ];
+        
+        let src = sources[selectedSource - 1];
+        let pow = powers[selectedPower - 1];
+        let prob = problems[Math.floor(Math.random() * problems.length)];
+        
+        document.getElementById('genResult').innerHTML = `<strong>${src} + ${pow}</strong><br>⚠️ ${prob}`;
+    };
+
+    // Инициализация
+    updateAnt();
+</script>
+</body>
+</html>
